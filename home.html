@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watt's Up Electric | Maîtres Électriciens au Québec</title>
+    <!-- Google Fonts: DM Serif Display pour le côté massif/rétro, et Inter pour la lisibilité -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #FFFEFB; /* Blanc très légèrement chaud */
+            --text-color: #111111; /* Presque noir */
+            --accent-yellow: #FFD600; /* Jaune vif et accrocheur */
+            --accent-blue: #CDE4F1; /* Bleu clair doux */
+            --accent-icone-yellow: #e2c534; /* Jaune vif et accrocheur */
+            --font-display: 'DM Serif Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fat-title {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 12vw, 14rem);
+            line-height: 0.85;
+            letter-spacing: -0.04em;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 7vw, 6rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-bottom: 2rem;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 4vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            mix-blend-mode: difference; /* Permet au menu d'être visible sur la vidéo ou le fond blanc */
+            color: white;
+            transition: all 0.5s ease;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            cursor: pointer;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.7;
+        }
+
+        .btn-contact-nav {
+            z-index: 1;
+            background-color: var(--accent-icone-yellow);
+            color: #ffffff !important;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 800;
+            mix-blend-mode: normal; /* Annule le mix-blend-mode du parent pour le bouton */
+        }
+
+        /* --- SYSTÈME DE VUES (SPA) --- */
+        .view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .video-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            opacity: 0.6; /* Assombrit la vidéo pour la lisibilité */
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 100%;
+            padding: 0 4vw;
+        }
+
+        .hero-content .fat-title {
+            color: white; /* Texte blanc sur la vidéo */
+        }
+
+        .hero-content .highlight {
+            color: var(--accent-yellow);
+        }
+
+        /* Macaron / Badge animé avec texte fixe */
+        .starburst-badge {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 160px;
+            height: 160px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+        }
+
+        .starburst-badge:hover {
+            transform: scale(1.08);
+        }
+
+        .starburst-badge:active {
+            transform: scale(0.95);
+        }
+
+        .starburst-shape {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--accent-yellow);
+            clip-path: polygon(
+        50% 5%, 
+        60% 15%, 
+        75% 14%, 
+        78% 28%, 
+        92% 33%, 
+        88% 46%, 
+        95% 58%, 
+        84% 67%, 
+        85% 80%, 
+        72% 82%, 
+        64% 93%, 
+        50% 86%, 
+        36% 93%, 
+        28% 82%, 
+        15% 80%, 
+        16% 67%, 
+        5% 58%, 
+        12% 46%, 
+        8% 33%, 
+        22% 28%, 
+        25% 14%, 
+        40% 15%
+    );
+            animation: spin 40s linear infinite;
+            z-index: 1;
+        }
+
+        .starburst-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #111;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- SECTION EXPERTISES / SERVICES (Modifiée pour inclure la vidéo verticale à droite) --- */
+        .services-section {
+            padding: 8vw 4vw;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Vidéo verticale d'arrière-plan sur la droite */
+        .services-video-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0.85; /* Luminosité claire et visible */
+            border-left: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .services-video-bg video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Conteneurs forcés au premier plan par rapport à la vidéo d'arrière-plan */
+        .section-title.reveal-up,
+        .services-intro,
+        .services-grid {
+            position: relative;
+            z-index: 2;
+        }
+
+        .services-intro {
+            max-width: 800px;
+            margin-bottom: 4rem;
+            font-size: 1.5rem;
+            line-height: 1.4;
+        }
+
+        @media (min-width: 901px) {
+            /* On limite un peu l'intro sur grand écran pour équilibrer la mise en page gauche/droite */
+            .services-intro {
+                max-width: 50%;
+            }
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .service-card {
+            background-color: rgba(255, 255, 255, 0.9); /* Transparence pour voir subtilement la vidéo derrière */
+            backdrop-filter: blur(12px); /* Effet frosted glass moderne */
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid #E5E5E5;
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 140px; /* Taille compacte et épurée au repos */
+            cursor: pointer;
+        }
+
+        .service-card h3 {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            margin-bottom: 0;
+            line-height: 1.1;
+            transition: margin-bottom 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s;
+        }
+
+        /* Conteneur fluide pour révéler le paragraphe de détails */
+        .service-details {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .service-details p {
+            overflow: hidden;
+            font-size: 1.1rem;
+            color: #222;
+            line-height: 1.5;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            min-height: 0; /* Important pour l'animation d'auto-height */
+        }
+
+        /* Styles au survol */
+        .service-card:hover {
+            background-color: var(--accent-yellow);
+            border-color: var(--accent-yellow);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 214, 0, 0.25);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .service-card.blue-accent:hover {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 40px rgba(205, 228, 241, 0.4);
+        }
+
+        .service-card:hover h3 {
+            margin-bottom: 1rem;
+        }
+
+        .service-card:hover .service-details {
+            grid-template-rows: 1fr;
+        }
+
+        .service-card:hover .service-details p {
+            opacity: 1;
+            transition-delay: 0.1s; /* Délai pour laisser la boîte s'ouvrir */
+        }
+
+        .testimonials-section {
+            padding: 8vw 4vw;
+            background-color: var(--text-color);
+            color: var(--bg-color);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .testimonial {
+            position: relative;
+        }
+
+        /* Système de notation par éclairs jaunes */
+        .rating {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .lightning-icon {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent-yellow);
+            filter: drop-shadow(0 0 3px rgba(255, 214, 0, 0.6));
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        /* Décalage temporel pour un effet d'ondulation haut de gamme */
+        .lightning-icon:nth-child(1) { animation-delay: 0.1s; }
+        .lightning-icon:nth-child(2) { animation-delay: 0.2s; }
+        .lightning-icon:nth-child(3) { animation-delay: 0.3s; }
+        .lightning-icon:nth-child(4) { animation-delay: 0.4s; }
+        .lightning-icon:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes pulse-glow {
+            0%, 100% { 
+                filter: drop-shadow(0 0 2px rgba(255, 214, 0, 0.4)); 
+                transform: scale(1); 
+            }
+            50% { 
+                filter: drop-shadow(0 0 8px rgba(255, 214, 0, 0.9)); 
+                transform: scale(1.1); 
+            }
+        }
+
+        .quote-mark {
+            font-family: var(--font-display);
+            font-size: 6rem;
+            color: var(--accent-yellow);
+            line-height: 0.8;
+            display: block;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .testimonial p {
+            font-size: 1.8rem;
+            font-family: var(--font-display);
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .testimonial .author {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-layout {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 100px;
+            background-color: var(--accent-yellow);
+        }
+
+        .contact-left {
+            flex: 1;
+            padding: 4vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Calligraphie éditoriale moderne pour la partie contact sans émojis */
+        .contact-info {
+            margin-top: 3.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-detail-phone {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            line-height: 0.9;
+            color: var(--text-color);
+            letter-spacing: -0.03em;
+            transition: opacity 0.3s;
+        }
+
+        .contact-detail-phone:hover {
+            opacity: 0.8;
+        }
+
+        .contact-detail-email {
+            font-family: var(--font-body);
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--text-color);
+            width: fit-content;
+            padding-bottom: 4px;
+            transition: border-color 0.3s;
+        }
+
+        .contact-detail-email:hover {
+            border-color: transparent;
+        }
+
+        .contact-detail-loc {
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: rgba(17, 17, 17, 0.7);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            max-width: 400px;
+        }
+
+        .contact-right {
+            flex: 1;
+            padding: 4vw;
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border-top-left-radius: 40px;
+            border-bottom-left-radius: 40px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+        }
+
+        .contact-info {
+            margin-top: 3rem;
+            font-size: 1.5rem;
+        }
+
+        .contact-info p {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .contact-form {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 1.5rem;
+            border: 2px solid #ddd;
+            border-radius: 16px;
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            background-color: transparent;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--text-color);
+            background-color: #fff;
+        }
+
+        .btn-submit {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-5px);
+            background-color: #333;
+        }
+
+        /* --- NOTIFICATION EN TOAST (Alternative à alert) --- */
+        #toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--text-color);
+            color: #fff;
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            border: 2px solid var(--accent-yellow);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 2000;
+            transform: translateY(150%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        #toast-notification.toast-visible {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* --- ANIMATIONS ET OVERLAY DE L'EASTER EGG --- */
+        #easter-egg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(255, 255, 255, 0);
+            z-index: 9999;
+            display: none;
+            pointer-events: none;
+            transition: background-color 0.1s ease;
+        }
+
+        #easter-egg-overlay.active {
+            display: block;
+            animation: flash-bg 0.6s ease-out forwards;
+        }
+
+        .giant-lightning {
+            position: absolute;
+            /* Positionnement exact de l'éclair décalé dans le quart supérieur droit */
+            left: 69vw;
+            top: 5vh;
+            width: min(45vw, 350px);
+            height: min(85vh, 750px);
+            fill: rgba(255, 214, 0, 0.9); /* Éclair brutaliste de grand impact visuel */
+            transform: scale(0);
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+            transform-origin: center center;
+        }
+
+        #easter-egg-overlay.active .giant-lightning {
+            animation: strike-lightning 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes flash-bg {
+            0% { background-color: rgba(255, 255, 255, 0.95); }
+            10% { background-color: rgba(255, 214, 0, 0.85); }
+            25% { background-color: rgba(17, 17, 17, 0.2); }
+            100% { background-color: rgba(0, 0, 0, 0); }
+        }
+
+        @keyframes strike-lightning {
+            0% { transform: scale(0) rotate(-35deg) translateY(-250px); opacity: 0; }
+            12% { transform: scale(1.15) rotate(5deg) translateY(0); opacity: 1; }
+            18% { transform: scale(0.95) rotate(-3deg) translate(-5px, 5px); }
+            24% { transform: scale(1.05) rotate(2deg) translate(5px, -3px); }
+            30% { transform: scale(1) rotate(0); opacity: 1; }
+            75% { transform: scale(1) rotate(0); opacity: 1; }
+            100% { transform: scale(1.6) rotate(12deg); opacity: 0; }
+        }
+
+        /* Tremblement de terre de l'application */
+        body.shake-active {
+            animation: quake 0.4s ease-in-out;
+        }
+
+        @keyframes quake {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 90% { transform: translate(-8px, 10px); }
+            20%, 80% { transform: translate(10px, -6px); }
+            30%, 70% { transform: translate(-6px, 5px); }
+            40%, 60% { transform: translate(5px, -3px); }
+            50% { transform: translate(-3px, 1px); }
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .toast-icon {
+            font-size: 2.2rem;
+        }
+
+        .toast-text h4 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.2rem;
+        }
+
+        .toast-text p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 4vw;
+            background-color: var(--text-color);
+            color: #fff;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* --- ANIMATIONS AU DÉFILEMENT --- */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .reveal-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .services-video-bg {
+                width: 100%; /* La vidéo passe sur toute la largeur derrière sur petit écran */
+                opacity: 0.15; /* Très transparente pour ne pas bloquer la lecture sur mobile */
+            }
+            .services-intro {
+                max-width: 100%;
+            }
+            .contact-layout {
+                flex-direction: column;
+            }
+            .contact-right {
+                border-radius: 40px 40px 0 0;
+                padding: 10vw 4vw;
+            }
+            .nav-links {
+                display: none; /* Menu mobile simple */
+            }
+            .fat-title {
+                font-size: clamp(4rem, 15vw, 6rem);
+            }
+            .starburst-badge {
+                width: 100px;
+                height: 100px;
+                font-size: 0.8rem;
+                bottom: 5%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="switchView('home')">Watt's Up.</div>
+        <div class="nav-links">
+            <a onclick="switchView('home')">Accueil & Services</a>
+            <a onclick="switchView('contact')" class="btn-contact-nav">Demander un devis</a>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         VUE 1 : ACCUEIL
+         ========================================== -->
+    <main id="view-home" class="view active">
+        
+        <section class="hero">
+            <video class="video-bg" autoplay loop muted playsinline>
+                <source src="videos/Video_1.mp4" type="video/mp4">
+            </video>
+            
+            <div class="hero-content">
+                <h1 class="fat-title reveal-up visible">Watt's Up<br><span class="highlight">Electric.</span></h1>
+            </div>
+
+            <div class="starburst-badge">
+                <div class="starburst-shape"></div>
+                <div class="starburst-text">Urgence<br>24/7<br>RBQ</div>
+            </div>
+        </section>
+
+        <section class="services-section">
+            <!-- Vidéo d'ambiance verticale à droite, boucle automatique -->
+            <div class="services-video-bg">
+                <video autoplay loop muted playsinline>
+                    <source src="Video_1.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <h2 class="section-title reveal-up">Nos expertises.</h2>
+            <p class="services-intro reveal-up delay-1">
+                En tant que maîtres électriciens certifiés au Québec, nous allions savoir-faire technique et design. Que ce soit pour moderniser votre domicile ou équiper votre commerce, nous avons la capacité d'agir vite et bien.
+            </p>
+
+            <div class="services-grid">
+                
+                <!-- Carte 1 -->
+                <div class="service-card reveal-up delay-1">
+                    <h3>Domotique & Domicile</h3>
+                    <div class="service-details">
+                        <p>Mise aux normes de panneaux électriques, éclairage architectural encastré, ajout de prises et branchements complexes (spas, piscines).</p>
+                    </div>
+                </div>
+
+                <!-- Carte 2 -->
+                <div class="service-card blue-accent reveal-up delay-2">
+                    <h3>Chauffage Électrique</h3>
+                    <div class="service-details">
+                        <p>Installation de plinthes, convecteurs intelligents et planchers chauffants. L'efficacité énergétique au service du confort hivernal.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 3 -->
+                <div class="service-card reveal-up delay-3">
+                    <h3>Bornes VÉ</h3>
+                    <div class="service-details">
+                        <p>Installation certifiée et sécuritaire de bornes de recharge pour véhicules électriques. Accompagnement pour l'obtention des subventions.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 4 -->
+                <div class="service-card blue-accent reveal-up delay-1">
+                    <h3>Commercial</h3>
+                    <div class="service-details">
+                        <p>Éclairage de commerces, raccordement d'équipements spécialisés, maintenance préventive et interventions rapides hors heures d'ouverture.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="testimonials-section">
+            <h2 class="section-title reveal-up">Mots de clients.</h2>
+            
+            <div class="testimonials-grid">
+                
+                <!-- Avis 1 -->
+                <div class="testimonial reveal-up delay-1">
+                    <span class="quote-mark">"</span>
+                    <p>Une équipe dynamique et ultra professionnelle. L'installation de mon plancher chauffant a été faite avec une propreté clinique.</p>
+                    
+                    <!-- 5 éclairs stylisés brutalistes entre le texte et l'auteur -->
+                    <div class="rating">
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                    </div>
+                    
+                    <span class="author">Stéphanie R. — Laval</span>
+                </div>
+                
+                <!-- Avis 2 -->
+                <div class="testimonial reveal-up delay-2">
+                    <span class="quote-mark">"</span>
+                    <p>Service d'urgence exceptionnel en plein hiver. Ils ont sécurisé mon panneau électrique en moins de deux heures. Je recommande à 100%.</p>
+                    
+                    <!-- 5 éclairs stylisés brutalistes entre le texte et l'auteur -->
+                    <div class="rating">
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                        <svg class="lightning-icon" viewBox="0 0 100 100"><path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/></svg>
+                    </div>
+                    
+                    <span class="author">Marc-Antoine T. — Montréal</span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 Watt's Up Electric. Licence RBQ : 1234-5678-90.</p>
+        </footer>
+    </main>
+
+    <!-- ==========================================
+         VUE 2 : CONTACT
+         ========================================== -->
+    <main id="view-contact" class="view">
+        <div class="contact-layout">
+            
+            <div class="contact-left">
+                <h1 class="fat-title" style="font-size: clamp(3rem, 10vw, 8rem); line-height: 1;">Parlez-<br>nous.</h1>
+                
+                <div class="contact-info">
+                    <p class="contact-detail-phone">(514) 555-WATT</p>
+                    <p class="contact-detail-email">allo@wattsupelectric.ca</p>
+                    <p class="contact-detail-loc">Interventions Grand Montréal & Rive-Nord</p>
+                </div>
+            </div>
+
+            <div class="contact-right">
+                <form class="contact-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label>Votre nom</label>
+                        <input type="text" placeholder="Jean Tremblay" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Votre courriel</label>
+                        <input type="email" placeholder="jean@exemple.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>De quoi avez-vous besoin ?</label>
+                        <select required>
+                            <option value="" disabled selected>Choisissez un service...</option>
+                            <option>Résidentiel (Panneaux, Éclairage...)</option>
+                            <option>Installation Borne VÉ</option>
+                            <option>Chauffage & Plancher chauffant</option>
+                            <option>Commercial</option>
+                            <option>Urgence électrique</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Détails du projet</label>
+                        <textarea rows="4" placeholder="Expliquez-nous votre besoin en quelques mots..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Allumer le projet ⚡</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST NOTIFICATION PERSONNALISÉE (Remplace alert) -->
+    <div id="toast-notification">
+        <div class="toast-content">
+            <span class="toast-icon">⚡</span>
+            <div class="toast-text">
+                <h4>Message envoyé !</h4>
+                <p>Notre équipe vous répondra dans un délai de 2 heures.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- EASTER EGG OVERLAY (Éclair Géant) -->
+    <div id="easter-egg-overlay">
+        <svg class="giant-lightning" viewBox="0 0 100 100">
+            <!-- Un éclair géant ultra-stylisé, lourd, asymétrique et brutaliste qui s'intègre parfaitement au style graphique du site -->
+            <path d="M55 2 L85 2 L45 45 L72 45 L15 98 L35 52 L15 52 Z"/>
+        </svg>
+    </div>
+
+    <!-- --- JAVASCRIPT --- -->
+    <script>
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            const targetView = document.getElementById('view-' + viewId);
+            targetView.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const nav = document.querySelector('nav');
+            if(viewId === 'contact') {
+                nav.style.mixBlendMode = 'normal';
+                nav.style.color = '#111';
+            } else {
+                nav.style.mixBlendMode = 'difference';
+                nav.style.color = 'white';
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Réinitialiser les champs du formulaire
+            event.target.reset();
+
+            // Afficher le toast personnalisé
+            const toast = document.getElementById('toast-notification');
+            toast.classList.add('toast-visible');
+
+            // Cacher le toast automatiquement après 5 secondes
+            setTimeout(() => {
+                toast.classList.remove('toast-visible');
+            }, 5000);
+        }
+
+        // --- LOGIQUE EASTER EGG ---
+        const starburst = document.querySelector('.starburst-badge');
+        const overlay = document.getElementById('easter-egg-overlay');
+
+        if (starburst && overlay) {
+            starburst.addEventListener('click', () => {
+                // Activer l'overlay d'éclair et secouer la page entière
+                overlay.classList.add('active');
+                document.body.classList.add('shake-active');
+
+                // Nettoyer après la fin des animations et faire défiler l'écran
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    document.body.classList.remove('shake-active');
+
+                    // Cibler la section des services
+                    const servicesSection = document.querySelector('.services-section');
+                    if (servicesSection) {
+                        servicesSection.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'start' 
+                        });
+                    }
+                }, 1200);
+            });
+        }
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observerInstance) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observerInstance.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-up').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
